@@ -1,0 +1,28 @@
+public class Safety {
+    // 哪一种
+    public String token;
+
+    //方向: 多 空
+    public String type;
+
+    // 周期：1分钟，15分钟，1小时
+    public long interval;
+
+    // 天花板
+    public double ceiling;
+
+    // 均价
+    public double average;
+
+    // 安全边界（生命线-----最大价差）
+    public double safety;
+
+    // 生命线（预测）
+    public double alive;
+
+    // 地板（设置）
+    public double floor;
+
+    // 爆仓（可调节）
+    public double death;
+}
