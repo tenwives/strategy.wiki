@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 public abstract class Strategy {
+    public double goldenRatio = 1.618;
     /**
      * 标准单笔大小
      */
