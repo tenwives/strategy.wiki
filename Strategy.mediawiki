@@ -4,50 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 public abstract class Strategy {
-    public double goldenRatio = 1.618;
-    /**
-     * 标准单笔大小
-     */
-    public double unitAmt;
+    public Setting setting;
 
-    /**
-     * 超过时间差允许投资
-     */
-    public long timeGap;
-
-    /**
-     * 超过价格差允许投资
-     */
-    public double priceDiff;
-
-    /**
-     * 盈利率：2%
-     */
-    public double winRatio;
-
-    /**
-     * 限额，超过就不能加仓了。清仓之后这个又重新计算
-     */
-    public double limitedValue;
-
-    /**
-     * 已投入金额
-     */
-    public double investedValue;
-
-    /**
-     * 上次价格
-     */
-    public double lastPrice;
-
-    /**
-     * 阈值：可以决定下注的大小
-     */
-    public double threshold;
-
-    /**
-     * 安全：在安全边界之内可以投资，超出范围要放慢脚步并且及时减仓
-     */
     public Safety safety;
 
     public Mode mode;
@@ -56,6 +14,11 @@ public abstract class Strategy {
 
     public Api api;
 
+
+    /**
+     * 上次价格
+     */
+    public double lastPrice;
 
     /**
      * 策略应用
@@ -69,7 +32,7 @@ public abstract class Strategy {
             // 安全系数是多少？
             // 如果小于需要停止吗？
             double weight = margin(input.price);
-            if(weight < threshold) {
+            if(weight < setting.threshold) {
                 // 什么也不做会更好吗？
                 System.out.println("危险区");
             } else {
@@ -92,5 +55,53 @@ public abstract class Strategy {
     public abstract double margin(double price);
     public abstract Optional<Action> sell(INPUT input);
     public abstract Optional<Action> buy(INPUT input);
+
+    public void setTimeGap(long millis) {
+        setting.timeGap = millis;
+        api.save(setting);
+    }
+}
+
+
+public class Setting {
+    public double goldenRatio = 1.618;
+    /**
+     * 标准单笔大小
+     */
+    public double unitAmt;
+
+    /**
+     * 超过时间差允许投资
+     */
+    public long timeGap;
+    public double timeGapPriceDiff;
+
+    /**
+     * 超过价格差允许投资
+     */
+    public double priceDiff;
+    public long priceDiffTimeGap;
+
+    /**
+     * 盈利率：2%
+     */
+    public double winRatio;
+
+    /**
+     * 限额，超过就不能加仓了。清仓之后这个又重新计算
+     */
+    public double limitedValue;
+
+    /**
+     * 已投入金额
+     */
+    public double investedValue;
+
+
+    /**
+     * 阈值：可以决定下注的大小
+     */
+    public double threshold;
+
 
 }
