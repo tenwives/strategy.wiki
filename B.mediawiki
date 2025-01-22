@@ -42,10 +42,8 @@ public class B extends Strategy {
         switch (mode) {
             case Rescue:
                 // 如果是拯救模式，能卖的全部卖了。
-                double rescueRatio = 0.005;
                 List<Action> rescueList = actions.stream()
-                    .filter(action -> action.winRatio(input) >= rescueRatio)
-                    .sorted(Comparator.comparingDouble(action -> action.price))
+                    .filter(action -> action.winRatio(input) >= setting.rescueRatio)
                     .collect(Collectors.toList());
                 if (rescueList.isEmpty()) {
                     return Optional.empty();
