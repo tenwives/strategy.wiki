@@ -59,9 +59,10 @@ public class B extends Strategy {
             case Invest:
                 if(latest.isPresent()) {
                     Action sell = latest.get();
+                    double priceGap = input.price - sell.price;
                     long timeGap = System.currentTimeMillis() - sell.time;
-                    // 如果是投资模式，按节奏挨个卖
-                    if(timeGap < setting.priceDiffTimeGap) {
+                    // 投资模式下，如果价格涨的不是很高，或者相隔时间不长，就先不动。
+                    if(priceGap < setting.timeGapPriceDiff && timeGap < setting.priceDiffTimeGap) {
                         return Optional.empty();
                     }
                 }
@@ -106,6 +107,11 @@ public class B extends Strategy {
         return Optional.empty();
     }
 
+    /**
+     * TODO 同一价格水平的未结订单要限制数量吗？
+     * @param current 当前价
+     * @return 可能买
+     */
     @Override
     public Optional<Action> buy(INPUT current) {
         Optional<Action> bought = api.latestAction(account.account, asset.token, ActionType.buy, ActionStatus.open);
