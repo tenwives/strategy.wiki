@@ -1,0 +1,16 @@
+
+import java.util.List;
+import java.util.Optional;
+
+public interface Api {
+    Strategy get(String operator);
+    Operator operator(String sn);
+    List<Action> actionList(Account account, Asset asset, ActionType type, ActionStatus status);
+    Optional<Action> latestAction(Account account, Asset asset, ActionType type, ActionStatus status);
+
+    List<Action> accept(String sn, INPUT input);
+
+    void save(List<Action> result);
+
+    void save(Setting setting);
+}
