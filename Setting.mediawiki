@@ -1,0 +1,49 @@
+
+public class Setting {
+    /**
+     * 策略唯一Key
+     */
+    public String strategy;
+    public double goldenRatio = 1.618;
+    /**
+     * 标准单笔大小
+     */
+    public double unitBuyAmt;
+    public double unitSellAmt;
+
+    /**
+     * 超过时间差允许投资
+     */
+    public long timeGap;
+    public double timeGapMin;
+
+    /**
+     * 超过价格差允许投资
+     */
+    public double priceDiff;
+    public long priceDiffMin;
+
+    /**
+     * 盈利率：2%
+     */
+    public double winRatio;
+    public double minRatio;
+
+    /**
+     * 限额，超过就不能加仓了。清仓之后这个又重新计算
+     */
+    public double limitedValue;
+
+    /**
+     * 已投入金额
+     */
+    public double investedValue;
+
+
+    /**
+     * 阈值：可以决定下注的大小
+     */
+    public double threshold;
+
+
+}
