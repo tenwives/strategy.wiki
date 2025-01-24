@@ -1,0 +1,95 @@
+
+import org.knowm.xchart.XChartPanel;
+import org.knowm.xchart.XYChart;
+import org.knowm.xchart.XYChartBuilder;
+import org.knowm.xchart.XYSeries;
+import org.knowm.xchart.style.Styler;
+import org.knowm.xchart.style.markers.Diamond;
+import org.knowm.xchart.style.markers.SeriesMarkers;
+
+import java.awt.BasicStroke;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.security.SecureRandom;
+import java.util.ArrayDeque;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
+
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+
+public class XChart {
+    final ArrayDeque<INPUT> deque = new ArrayDeque<>(100);
+
+    final XYChart chart = new XYChartBuilder().width(1240)
+        .height(680)
+        .title("TON Chart")
+        .xAxisTitle("Time")
+        .yAxisTitle("Price")
+        .build();
+
+    Record record = new Record();
+
+    public void init(final double[][] data) {
+        chart.getStyler().setLegendPosition(Styler.LegendPosition.InsideSW);
+        XYSeries series = chart.addSeries("price", data[0], data[1]);
+        series.setMarker(SeriesMarkers.NONE);
+        XYSeries marks =chart.addSeries("marks", data[0], data[1]);
+        marks.setLineStyle(new BasicStroke(0));
+        marks.setMarkerColor(Color.RED);
+        marks.setMarker(new Diamond());
+    }
+
+    public void display() {
+        ScheduledExecutorService sec = new ScheduledThreadPoolExecutor(1);
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("Advanced Example");
+            frame.setLayout(new BorderLayout());
+            frame.setLocation(600, 890);
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            JPanel chartPanel = new XChartPanel<>(chart);
+            frame.add(chartPanel, BorderLayout.CENTER);
+            chartPanel.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    sec.scheduleWithFixedDelay(()->{
+                        INPUT input = get();
+                        record.accept(input);
+                        double[] x = deque.stream().mapToDouble(val -> val.millis).toArray();
+                        double[] y = deque.stream().mapToDouble(value -> value.price).toArray();
+                        chart.updateXYSeries("price", x, y, null);
+                        double[] m = record.lowHigh.stream().flatMap(arr -> Stream.of(arr[0], arr[1])).mapToDouble(in->in.millis).toArray();
+                        double[] n = record.lowHigh.stream().flatMap(arr -> Stream.of(arr[0], arr[1])).mapToDouble(in->in.price).toArray();
+                        chart.updateXYSeries("marks", m, n, null);
+                        frame.repaint();
+                    }, 100, 200, TimeUnit.MILLISECONDS);
+                }
+            });
+            // Display the window.
+            frame.pack();
+            frame.setVisible(true);
+
+        });
+    }
+
+
+    final SecureRandom random = new SecureRandom();
+
+    AtomicReference<Double> start = new AtomicReference<>(2.18);
+
+    public INPUT get() {
+        double tmp = start.get();
+        double ratio = random.nextDouble();
+        boolean up = (random.nextBoolean() || tmp < 0.9) && tmp < 3.9;
+        double result = up ? tmp * ratio * 0.1 : -tmp * ratio * 0.1;
+        INPUT input = new INPUT(System.currentTimeMillis(), start.accumulateAndGet(result, Double::sum));
+        deque.addLast(input);
+        return input;
+    }
+
+}
